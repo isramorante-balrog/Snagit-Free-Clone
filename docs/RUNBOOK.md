@@ -219,7 +219,7 @@ gh run watch $RunId --repo $Repo --exit-status
 | `--workflow`, `--limit` | Localizan la ejecución que acabas de lanzar |
 | `--exit-status` | Devuelve error si la ejecución falla |
 
-Resultado esperado: tres trabajos `build` en verde y `publish` omitido.
+Resultado esperado: dos trabajos `build` y uno `mac` en verde, y los dos `publish` omitidos.
 
 ## Fase 6. Publicar una versión
 
@@ -246,13 +246,14 @@ git push origin "v$Version"
 
 También puedes hacerlo desde la web: *Releases*, *Draft a new release*, escribe la etiqueta y pulsa *Publish release*. En ambos casos GitHub tarda unos 10 minutos en construir, probar y adjuntar los instaladores; si una prueba falla no adjunta ninguno.
 
-Si GitHub no tiene una máquina macOS libre, cancela esa parte y no se adjunta nada. Puedes relanzarla con `gh run rerun $RunId --failed --repo $Repo`, o adjuntar los instaladores de un ensayo (5.4) que haya pasado en ese mismo commit:
+Windows y Linux se publican primero. Los archivos de macOS se añaden solos cuando GitHub asigna una máquina, que a veces tarda horas. Si ese trabajo se cancela por espera, relánzalo:
 
 ```powershell
-gh workflow run attach.yml --repo $Repo -f tag="v$Version" -f run=$RunId
+$RunId = gh run list --repo $Repo --workflow release.yml --branch "v$Version" --limit 1 --json databaseId --jq '.[0].databaseId'
+gh run rerun $RunId --failed --repo $Repo
 ```
 
-`tag` es la versión ya publicada y `run` el número del ensayo. Si el commit no coincide, el flujo se detiene sin subir nada.
+`--branch` busca la ejecución de esa etiqueta y `--failed` repite solo los trabajos que no terminaron.
 
 **6.3 Verificar**
 
@@ -260,7 +261,7 @@ gh workflow run attach.yml --repo $Repo -f tag="v$Version" -f run=$RunId
 gh release view "v$Version" --repo $Repo --json tagName,isDraft,assets --jq '{tag:.tagName, draft:.isDraft, files:[.assets[].name]}'
 ```
 
-Resultado esperado, con siete instaladores y la lista de huellas:
+Resultado esperado, con siete instaladores y la lista de huellas. Los dos `mac` pueden llegar más tarde:
 
 ```json
 {

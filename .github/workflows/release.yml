@@ -10,13 +10,13 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # The oldest Linux image keeps the native module compatible with older distributions.
-          - { os: ubuntu-22.04, exe: release/linux-unpacked/zarpa, run: "xvfb-run -a -s '-screen 0 1440x900x24'" }
-          - { os: windows-latest, exe: "release/win-unpacked/Zarpa.exe", run: "" }
-          - { os: macos-latest, exe: "release/mac-arm64/Zarpa.app/Contents/MacOS/Zarpa", run: "" }
+          # The oldest Linux image keeps the program compatible with older distributions.
+          - { os: ubuntu-22.04, exe: release/linux-unpacked/zarpa, run: "xvfb-run -a" }
+          - { os: windows-latest, exe: release/win-unpacked/Zarpa.exe, run: "" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
-    steps:
+    env: { EXE: "${{ matrix.exe }}", RUNNER_CMD: "${{ matrix.run }}" }
+    steps: &steps
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
@@ -29,7 +29,7 @@ jobs:
       - run: npm run dist
       - name: Check the packaged program
         shell: bash
-        run: ${{ matrix.run }} node test/e2e/packaged.mjs "${{ matrix.exe }}"
+        run: $RUNNER_CMD node test/e2e/packaged.mjs "$EXE"
       - uses: actions/upload-artifact@v7
         with:
           name: installers-${{ runner.os }}
@@ -40,6 +40,12 @@ jobs:
             release/*.dmg
             release/*.AppImage
             release/*.deb
+  # On its own, because GitHub can take hours to give a macOS machine and the others should not wait.
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    env: { EXE: release/mac-arm64/Zarpa.app/Contents/MacOS/Zarpa, RUNNER_CMD: "" }
+    steps: *steps
   publish:
     if: github.ref_type == 'tag'
     needs: build
@@ -47,7 +53,7 @@ jobs:
     permissions: { contents: write }
     steps:
       - uses: actions/download-artifact@v8
-        with: { path: files, merge-multiple: true }
+        with: { path: files, pattern: "installers-{Linux,Windows}", merge-multiple: true }
       - run: cd files && sha256sum * | tee SHA256SUMS.txt
       - env: { GH_TOKEN: "${{ github.token }}" }
         # A release made on the website already exists by now and only needs its files.
@@ -55,3 +61,16 @@ jobs:
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Zarpa ${GITHUB_REF_NAME#v}" --generate-notes
           gh release upload "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --clobber
+  publish-mac:
+    if: github.ref_type == 'tag'
+    needs: [mac, publish]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { path: files, name: installers-macOS }
+      - run: |
+          gh release download "$GITHUB_REF_NAME" --pattern SHA256SUMS.txt --dir .
+          (cat SHA256SUMS.txt; cd files && sha256sum *) | sort -u -k2 > sums && mv sums files/SHA256SUMS.txt
+          gh release upload "$GITHUB_REF_NAME" files/* --clobber
