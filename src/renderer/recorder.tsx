@@ -30,7 +30,7 @@ function App({ settings, target }: { settings: Settings; target: RecordTarget })
     rec.current = r;
     r.onEnd = why => { if (r.recording) { setError(why === 'screen' ? t('El sistema dejó de compartir la pantalla.', 'The system stopped sharing the screen.') : why); void stop(); } };
     void (async () => {
-      try { await call('rec:devices'); await r.open(); setO(r.o); setReady(true); if (r.o.camBlur) await r.setBlur(true); } catch (e) { setError(why(e)); setReady(!!r.canvas.width && String(e).includes('getDisplayMedia') === false && !!r.elapsed); }
+      try { const lost = await r.open(); setO(r.o); setReady(true); if (lost) setError(why(lost)); if (r.o.camBlur) await r.setBlur(true); } catch (e) { setError(why(e)); setReady(!!r.canvas.width && String(e).includes('getDisplayMedia') === false && !!r.elapsed); }
       await devices();
     })();
     const timer = setInterval(() => { setTime(r.elapsed); setLevel(r.level); const c = prev.current; if (c && !r.recording) { c.width = 208; c.height = Math.max(1, Math.round(208 * r.size.h / r.size.w)); c.getContext('2d')!.drawImage(r.canvas, 0, 0, c.width, c.height); } }, 100);

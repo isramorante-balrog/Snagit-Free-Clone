@@ -5,6 +5,8 @@ import { call, on } from '../bridge';
 import { canvas, context } from './assets';
 import { codecs, fileTarget, fitSize, QUALITY, RATE, remux } from './media';
 
+/** macOS asks the person once for each device, only when it is going to be used. */
+const allowed = async (what: 'microphone' | 'camera') => { if (!await call<boolean>('rec:allow', what)) throw new DOMException(what, 'NotAllowedError'); };
 const stopAll = (s: MediaStream | null) => s?.getTracks().forEach(t => t.stop());
 const videoOf = async (s: MediaStream) => { const v = document.createElement('video'); v.muted = true; v.srcObject = s; await v.play(); return v; };
 
@@ -72,15 +74,18 @@ export class Recorder {
     await this.audio.resume();
     this.mixer = this.audio.createMediaStreamDestination();
     if (s.getAudioTracks().length) this.audio.createMediaStreamSource(new MediaStream(s.getAudioTracks())).connect(this.mixer);
-    await this.setMic(this.o.mic, this.o.micId);
-    await this.setCam(this.o.cam, this.o.camId);
+    // A microphone or a camera that is missing or not allowed must not stop the screen from being recorded.
+    let lost: unknown = null;
+    await this.setMic(this.o.mic, this.o.micId).catch(e => { lost = e; });
+    await this.setCam(this.o.cam, this.o.camId).catch(e => { lost = e; });
     this.timer = window.setInterval(() => this.tick(), 1000 / this.o.fps / 2);
+    return lost;
   }
   async setMic(want: boolean, id: string) {
     this.o = { ...this.o, mic: want, micId: id };
     stopAll(this.micStream); this.micStream = null; this.micGain?.disconnect(); this.micGain = this.meter = null; this.level = 0;
     if (!want || !this.audio || !this.mixer) return;
-    try { this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { ideal: id } : undefined, noiseSuppression: true, echoCancellation: true, autoGainControl: true } }); }
+    try { await allowed('microphone'); this.micStream = await navigator.mediaDevices.getUserMedia({ audio: { deviceId: id ? { ideal: id } : undefined, noiseSuppression: true, echoCancellation: true, autoGainControl: true } }); }
     catch (e) { this.o = { ...this.o, mic: false }; throw e; }
     this.micGain = this.audio.createGain(); this.meter = this.audio.createAnalyser(); this.meter.fftSize = 512;
     this.audio.createMediaStreamSource(this.micStream).connect(this.micGain);
@@ -90,7 +95,7 @@ export class Recorder {
     this.o = { ...this.o, cam: want, camId: id };
     stopAll(this.camStream); this.camStream = this.cam = this.person = null;
     if (!want) { this.camFull = false; return; }
-    try { this.camStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: id ? { ideal: id } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } }); }
+    try { await allowed('camera'); this.camStream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: id ? { ideal: id } : undefined, width: { ideal: 1280 }, height: { ideal: 720 } } }); }
     catch (e) { this.o = { ...this.o, cam: false }; throw e; }
     this.cam = await videoOf(this.camStream);
   }

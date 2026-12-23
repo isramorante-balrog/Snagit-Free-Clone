@@ -152,7 +152,7 @@ await step('step guide', async () => {
 async function systemClick(x, y) { await promisify(execFile)(process.execPath, ['test/e2e/click.mjs', Math.round(x * area.sf), Math.round(y * area.sf)].map(String)); }
 await step('record the screen', async () => {
   await back(); await raise();
-  await call(page, 'settings:set', { recorder: { ...(await call(page, 'settings:get')).recorder, mic: true, cam: true, camBlur: false, countdown: 0, fps: 30 } });
+  await call(page, 'settings:set', { recorder: { ...(await call(page, 'settings:get')).recorder, mic: process.platform !== 'darwin', cam: process.platform !== 'darwin', camBlur: false, countdown: 0, fps: 30 } });
   const { before } = await grab({ mode: 'video' }, inner, async o => { await snap('overlay-video-ready', o); await o.locator('.bar .go').click().catch(() => {}); });
   const r = await windowOf(app, 'recorder.html'); await until('ready', () => r.evaluate(() => !document.querySelector('.setup footer .primary').disabled)); await sleep(700); await snap('recorder', r);
   await r.locator('footer .primary').click(); await r.waitForSelector('.strip .time'); await sleep(2500); await snap('recorder-on', r);

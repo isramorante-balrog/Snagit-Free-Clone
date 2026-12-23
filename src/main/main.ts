@@ -217,7 +217,7 @@ const api: Api = {
   'paper': (_w, html: string, print: boolean) => share.paper(html, print),
 
   'rec:target': () => rec.current(),
-  'rec:devices': async () => { if (process.platform === 'darwin') { await systemPreferences.askForMediaAccess('microphone'); await systemPreferences.askForMediaAccess('camera'); } },
+  'rec:allow': (_w, what: 'microphone' | 'camera') => process.platform !== 'darwin' || systemPreferences.askForMediaAccess(what),
   'rec:begin': () => {
     const it = library.blank('video');
     return { id: it.id, out: rec.openOut(library.filePath(it.id, 'raw.mp4')) };

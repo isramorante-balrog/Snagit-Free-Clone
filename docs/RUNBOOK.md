@@ -30,7 +30,7 @@ Resultado esperado: `✓ Logged in to github.com account <tu usuario>`. Si no ap
 
 ```powershell
 $Repo   = 'isramorante-balrog/Snagit-Free-Clone'
-$Tag    = 'v1.0.0'
+$Tag    = 'v1.0.1'
 $Folder = Join-Path $HOME 'Downloads' "zarpa-$Tag"
 New-Item -ItemType Directory -Path $Folder -Force | Out-Null
 gh release download $Tag --repo $Repo --pattern '*win-x64.exe' --pattern 'SHA256SUMS.txt' --dir $Folder
@@ -179,7 +179,7 @@ $LASTEXITCODE
 
 Abre la aplicación, captura, edita, graba y exporta por su cuenta durante un minuto. No muevas el ratón mientras tanto. Usa una carpeta temporal, no tu biblioteca. En Linux sin pantalla hacen falta `xvfb-run`, `openbox` y `xcompmgr`, como en `.github/workflows/ci.yml`.
 
-Resultado esperado: 24 líneas que empiezan con `ok`, ninguna con `FAIL`, y `0`.
+Resultado esperado: 25 líneas que empiezan con `ok`, ninguna con `FAIL`, y `0`.
 
 ```text
 ok   scrolling capture (5903 ms)
