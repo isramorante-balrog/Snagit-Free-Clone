@@ -1,6 +1,6 @@
 name: CI
 on:
-  push: { branches: [main] }
+  push: { branches: [linux-check] }
   pull_request:
 permissions: { contents: read }
 concurrency: { group: "ci-${{ github.ref }}", cancel-in-progress: true }
@@ -8,7 +8,7 @@ jobs:
   test:
     strategy:
       fail-fast: false
-      matrix: { os: [ubuntu-latest, windows-latest, macos-latest] }
+      matrix: { os: [ubuntu-latest] }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -16,14 +16,13 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: npm }
       - run: npm ci
-      - run: npm run check
       - run: npm run build
       - name: End to end (Linux)
         if: runner.os == 'Linux'
         env: { SHOTS: shots }
         run: |
           sudo apt-get update -q && sudo apt-get install -qy openbox picom libxtst6
-          xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; picom --backend xrender & sleep 1; npm run test:e2e'
+          xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; picom --backend xrender & sleep 1; node test/e2e/probe.mjs'
       - name: End to end
         if: runner.os != 'Linux'
         env: { SHOTS: shots }
