@@ -22,8 +22,8 @@ jobs:
         if: runner.os == 'Linux'
         env: { SHOTS: shots }
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy openbox picom libxtst6
-          xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; picom --backend xrender --no-use-damage & sleep 1; npm run test:e2e'
+          sudo apt-get update -q && sudo apt-get install -qy openbox xcompmgr libxtst6
+          xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; xcompmgr & sleep 1; npm run test:e2e'
       - name: End to end
         if: runner.os != 'Linux'
         env: { SHOTS: shots }

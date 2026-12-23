@@ -177,7 +177,7 @@ npm run test:e2e
 $LASTEXITCODE
 ```
 
-Abre la aplicación, captura, edita, graba y exporta por su cuenta durante un minuto. No muevas el ratón mientras tanto. Usa una carpeta temporal, no tu biblioteca. En Linux sin pantalla hacen falta `xvfb-run`, `openbox` y `picom`, como en `.github/workflows/ci.yml`.
+Abre la aplicación, captura, edita, graba y exporta por su cuenta durante un minuto. No muevas el ratón mientras tanto. Usa una carpeta temporal, no tu biblioteca. En Linux sin pantalla hacen falta `xvfb-run`, `openbox` y `xcompmgr`, como en `.github/workflows/ci.yml`.
 
 Resultado esperado: 24 líneas que empiezan con `ok`, ninguna con `FAIL`, y `0`.
 
