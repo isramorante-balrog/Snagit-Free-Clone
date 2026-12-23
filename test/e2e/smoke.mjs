@@ -26,7 +26,8 @@ await app.evaluate(async ({ BrowserWindow, screen }) => {
 });
 await sleep(800);
 const area = await app.evaluate(({ screen }) => { const b = globalThis.probe.getContentBounds(), d = screen.getPrimaryDisplay(); return { x: b.x - d.bounds.x, y: b.y - d.bounds.y, w: b.width, h: b.height, sf: d.scaleFactor, dw: d.bounds.width, dh: d.bounds.height }; });
-const raise = () => app.evaluate(async () => { globalThis.probe.show(); globalThis.probe.moveTop(); });
+// The window must be painted before the program hides itself, as it is when a person has been using it.
+const raise = async () => { await app.evaluate(async () => { globalThis.probe.show(); globalThis.probe.moveTop(); }); await sleep(700); };
 /** A coarse look at the real screen, for the log of a machine without a monitor. */
 const look = () => app.evaluate(async ({ desktopCapturer, BrowserWindow }) => {
   const [s] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1440, height: 900 } }), z = s.thumbnail.getSize(), b = s.thumbnail.toBitmap();
