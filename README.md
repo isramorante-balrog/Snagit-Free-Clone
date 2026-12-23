@@ -21,7 +21,7 @@
 | **Biblioteca** | Todo se guarda solo. Búsqueda, etiquetas, favoritos y filtro por programa |
 | **Compartir** | PNG, JPG, WebP, PDF, proyecto editable, Word, PowerPoint, correo, impresora y tus carpetas de Drive, OneDrive o Dropbox |
 
-No hay cuenta, telemetría, anuncios ni versión de pago.
+No hay cuenta, telemetría, anuncios ni versión de pago. Zarpa consulta una vez al día si hay una versión nueva y te avisa con un botón para descargarla; se apaga en *Ajustes*.
 
 ![Seleccionar una región](docs/img/captura.png)
 

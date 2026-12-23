@@ -30,7 +30,7 @@ Resultado esperado: `✓ Logged in to github.com account <tu usuario>`. Si no ap
 
 ```powershell
 $Repo   = 'isramorante-balrog/Snagit-Free-Clone'
-$Tag    = 'v1.0.1'
+$Tag    = 'v1.1.0'
 $Folder = Join-Path $HOME 'Downloads' "zarpa-$Tag"
 New-Item -ItemType Directory -Path $Folder -Force | Out-Null
 gh release download $Tag --repo $Repo --pattern '*win-x64.exe' --pattern 'SHA256SUMS.txt' --dir $Folder
@@ -106,6 +106,17 @@ Resultado esperado: a los tres segundos aparece una captura nueva en *Biblioteca
 | No aparece *Sonido del equipo* | No está disponible en Linux |
 | El desplazamiento se detiene pronto | Usa *Panorámica* y mueve tú la página |
 
+**2.5 Actualizar.** Zarpa consulta GitHub al abrir y luego una vez al día. Si hay versión nueva aparece *Actualizar* en la barra lateral, que abre la página de descarga. No instala nada por su cuenta. Para comprobarlo a mano:
+
+```powershell
+(Get-Item $Zarpa).VersionInfo.ProductVersion
+(Invoke-RestMethod 'https://api.github.com/repos/isramorante-balrog/Snagit-Free-Clone/releases/latest').tag_name
+```
+
+La primera línea muestra la versión instalada y la segunda la publicada. Resultado esperado: el mismo número.
+
+> **STOP & VERIFY:** si son distintas, confirma la huella del instalador nuevo (paso 1.3) antes de ejecutarlo. Se instala encima y conserva la biblioteca y los ajustes.
+
 ## Fase 3. Respaldar y mover la biblioteca
 
 La ruta aparece en *Ajustes*, *Archivos*, *Carpeta de la biblioteca*. Cierra Zarpa desde su icono en la bandeja (*Salir*) antes de empezar.
@@ -167,7 +178,7 @@ npm run check
 $LASTEXITCODE
 ```
 
-Resultado esperado: `Test Files 1 passed`, `Tests 11 passed` y `0`.
+Resultado esperado: `Test Files 1 passed`, `Tests 12 passed` y `0`.
 
 **5.2 Aplicación real**
 
@@ -179,7 +190,7 @@ $LASTEXITCODE
 
 Abre la aplicación, captura, edita, graba y exporta por su cuenta durante un minuto. No muevas el ratón mientras tanto. Usa una carpeta temporal, no tu biblioteca. En Linux sin pantalla hacen falta `xvfb-run`, `openbox` y `xcompmgr`, como en `.github/workflows/ci.yml`.
 
-Resultado esperado: 25 líneas que empiezan con `ok`, ninguna con `FAIL`, y `0`.
+Resultado esperado: 26 líneas que empiezan con `ok`, ninguna con `FAIL`, y `0`.
 
 ```text
 ok   scrolling capture (5903 ms)
@@ -201,7 +212,7 @@ npm run test:packaged -- $Exe.FullName
 
 `npm run dist` usa `--publish never`, así que nunca sube nada. El argumento de `test:packaged` es el ejecutable: en Linux `release/linux-unpacked/zarpa`; en macOS `release/mac-arm64/Zarpa.app/Contents/MacOS/Zarpa`.
 
-Resultado esperado: tres líneas `ok` y `version 1.0.0`.
+Resultado esperado: tres líneas `ok` y `version 1.1.0`.
 
 **5.4 Ensayo en los tres sistemas**
 
@@ -226,7 +237,7 @@ Resultado esperado: dos trabajos `build` y uno `mac` en verde, y los dos `publis
 **6.1 Subir el número de versión**
 
 ```powershell
-$Version = '1.0.1'
+$Version = '1.1.0'
 npm version $Version --no-git-tag-version
 git add package.json package-lock.json
 git commit -m "Version $Version"
@@ -265,16 +276,16 @@ Resultado esperado, con siete instaladores y la lista de huellas. Los dos `mac` 
 
 ```json
 {
-  "tag": "v1.0.1",
+  "tag": "v1.1.0",
   "draft": false,
   "files": [
-    "Zarpa-1.0.1-linux-amd64.deb",
-    "Zarpa-1.0.1-linux-x86_64.AppImage",
-    "Zarpa-1.0.1-mac-arm64.dmg",
-    "Zarpa-1.0.1-mac-x64.dmg",
-    "Zarpa-1.0.1-win-arm64.exe",
-    "Zarpa-1.0.1-win-x64.exe",
-    "Zarpa-1.0.1-win-x64.zip",
+    "Zarpa-1.1.0-linux-amd64.deb",
+    "Zarpa-1.1.0-linux-x86_64.AppImage",
+    "Zarpa-1.1.0-mac-arm64.dmg",
+    "Zarpa-1.1.0-mac-x64.dmg",
+    "Zarpa-1.1.0-win-arm64.exe",
+    "Zarpa-1.1.0-win-x64.exe",
+    "Zarpa-1.1.0-win-x64.zip",
     "SHA256SUMS.txt"
   ]
 }

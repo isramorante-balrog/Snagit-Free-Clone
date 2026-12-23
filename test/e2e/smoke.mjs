@@ -1,12 +1,18 @@
 // Drives the real app: takes captures, edits, records and exports, and looks at the results.
 import { existsSync, mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { execFile } from 'node:child_process';
+import { createServer } from 'node:http';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { call, failed, launch, onFail, sleep, step, until, windowOf } from './driver.mjs';
 
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
+// Stands in for GitHub: first a release whose installers are still being built, then the finished one.
+let ready = false, asked = 0;
+const feed = createServer((_q, a) => { asked++; a.setHeader('content-type', 'application/json'); a.end(JSON.stringify({ tag_name: 'v99.1.0', html_url: 'https://example.com/zarpa', assets: ready ? ['a.exe', 'a.dmg', 'a.deb'].map(name => ({ name })) : [] })); });
+await new Promise(ok => feed.listen(0, '127.0.0.1', ok));
+process.env.ZARPA_UPDATE_URL = `http://127.0.0.1:${feed.address().port}/`;
 const { app, page, errors, dir } = await launch();
 const snap = async (name, w = page) => { if (shots) await w.screenshot({ path: path.join(shots, `${name}.png`) }); };
 const list = () => call(page, 'lib:list');
@@ -50,6 +56,12 @@ const inner = { x: area.x + 10, y: area.y + 10, w: 500, h: 240 };
 
 await step('settings are saved', async () => { await nav('Ajustes'); await page.getByLabel('Sonido al capturar').check(); await until('saved', async () => JSON.parse(readFileSync(path.join(dir, 'profile/settings.json'), 'utf8')).sound === true); await page.getByLabel('Sonido al capturar').uncheck(); await snap('settings'); });
 await step('home', async () => { await nav('Capturar'); await snap('home'); });
+await step('looks for updates on its own', async () => {
+  await until('the first look', async () => asked > 0); await sleep(300); if (await page.locator('.rail .new').count()) throw new Error('announced before its installers exist');
+  if (await call(page, 'app:update')) throw new Error('offered before its installers exist');
+  ready = true; await call(page, 'app:update'); await page.waitForSelector('.rail .new'); await snap('update');
+  await nav('Ajustes'); const box = page.getByLabel('Buscar versiones nuevas cada día'); if (!await box.isChecked()) throw new Error('off by default'); await box.uncheck(); await until('saved', async () => (await call(page, 'settings:get')).updates === false); await box.check(); await nav('Capturar');
+});
 await step('region capture opens the editor', async () => {
   await raise();
   const { before } = await grab({ mode: 'region' }, inner);

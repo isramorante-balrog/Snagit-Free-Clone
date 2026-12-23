@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cleanName, clock, fileName, isId, newId } from '../../src/shared/names';
 import { findSensitive, type Word } from '../../src/shared/redact';
+import { newer } from '../../src/shared/version';
 import { crop, Stitcher, transpose, type Frame } from '../../src/shared/stitch';
 
 let seed = 7;
@@ -61,4 +62,12 @@ describe('names', () => {
   it('fill the template', () => expect(fileName('{app} {w}x{h} {nope}', { created: 0, app: 'Edge', w: 10, h: 20 })).toBe('Edge 10x20 {nope}'));
   it('ids', () => { expect(isId(newId())).toBe(true); expect(isId('../x')).toBe(false); });
   it('clock', () => { expect(clock(65)).toBe('1:05'); expect(clock(3671)).toBe('1:01:11'); });
+});
+
+describe('versions', () => {
+  it('only announces a later one', () => {
+    expect(['v1.0.1', '1.1.0', 'v2.0.0', 'v1.0.10'].every(v => newer(v, '1.0.0'))).toBe(true);
+    expect(newer('v1.10.0', '1.9.3')).toBe(true);
+    expect(['v1.0.0', 'v0.9.9', 'v1.1.0-beta', 'nightly', ''].some(v => newer(v, '1.0.0'))).toBe(false);
+  });
 });

@@ -1,9 +1,9 @@
-import { app, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, net, Notification, screen, session, shell, systemPreferences, Tray, type BrowserWindow, type WebContents } from 'electron';
+import { app, clipboard, desktopCapturer, dialog, globalShortcut, ipcMain, Menu, nativeImage, nativeTheme, Notification, screen, session, shell, systemPreferences, Tray, type BrowserWindow, type WebContents } from 'electron';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { t } from '../shared/i18n';
 import { fileName, isId } from '../shared/names';
-import type { AfterCapture, CaptureMode, CaptureRequest, Doc, Item, OverlayResult, Settings } from '../shared/types';
+import type { AfterCapture, CaptureMode, CaptureRequest, Doc, Item, OverlayResult, Settings, Update } from '../shared/types';
 import * as cap from './capture';
 import * as library from './library';
 import { native } from './native/client';
@@ -11,6 +11,7 @@ import { registerScheme, serve } from './protocol';
 import * as rec from './record';
 import { saveSettings, settings, writeSafe } from './settings';
 import * as share from './share';
+import { check, watchUpdates } from './update';
 import { open, send } from './windows';
 
 if (process.env.ZARPA_DATA_DIR) app.setPath('userData', path.join(process.env.ZARPA_DATA_DIR, 'profile'));
@@ -20,6 +21,7 @@ registerScheme();
 if (!app.requestSingleInstanceLock()) app.exit(0);
 
 let main: BrowserWindow | null = null, tray: Tray | null = null, quitting = false, badKeys: string[] = [], ready = false;
+let update: Update | null = null, look: (() => Promise<void>) | null = null;
 const queue: [string, ...unknown[]][] = [];
 /** Events for the main window wait until its page is listening. */
 const tell = (name: string, ...args: unknown[]) => { if (ready) send(main, name, ...args); else queue.push([name, ...args]); };
@@ -27,6 +29,14 @@ const notify = (text: string) => {
   if (main?.isVisible() && !main.isMinimized()) tell('toast', text);
   else if (Notification.isSupported()) new Notification({ title: 'Zarpa', body: text, silent: true }).show();
 };
+/** Shows the notice in the window, and once per version as a system notice when the window is hidden. */
+function found(u: Update) {
+  const known = update?.version === u.version;
+  update = u; tell('update', u);
+  if (known || (main?.isVisible() && !main.isMinimized()) || !Notification.isSupported()) return;
+  const n = new Notification({ title: t(`Zarpa ${u.version} está disponible`, `Zarpa ${u.version} is available`), body: t('Haz clic para descargarla', 'Click to download it'), silent: true });
+  n.on('click', () => void shell.openExternal(u.url)); n.show();
+}
 function showMain() {
   if (!main) return;
   if (main.isMinimized()) main.restore();
@@ -125,16 +135,9 @@ type Api = Record<string, (wc: WebContents, ...a: never[]) => unknown>;
 const api: Api = {
   'app:ready': () => { ready = true; for (const [n, ...a] of queue.splice(0)) send(main, n, ...a); },
   'app:flushed': () => { if (quitting) flushed(); },
-  'app:info': () => ({ version: app.getVersion(), electron: process.versions.electron, badKeys, wayland: process.platform === 'linux' && !!process.env.WAYLAND_DISPLAY, screen: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('screen') : 'granted' }),
+  'app:info': () => ({ version: app.getVersion(), update, electron: process.versions.electron, badKeys, wayland: process.platform === 'linux' && !!process.env.WAYLAND_DISPLAY, screen: process.platform === 'darwin' ? systemPreferences.getMediaAccessStatus('screen') : 'granted' }),
   'app:url': (_w, url: string) => { if (/^(https:\/\/|mailto:)/.test(url)) return shell.openExternal(url); },
-  // The only connection the program makes, and only when the person presses the button.
-  'app:update': async () => {
-    const r = await net.fetch('https://api.github.com/repos/isramorante-balrog/Snagit-Free-Clone/releases/latest', { headers: { accept: 'application/vnd.github+json' } });
-    if (r.status === 404) return { tag: null };
-    if (!r.ok) throw new Error(`GitHub ${r.status}`);
-    const j = await r.json() as { tag_name: string; html_url: string };
-    return { tag: j.tag_name, url: j.html_url };
-  },
+  'app:update': async () => { const u = await check(); if (u) found(u); return u; },
   'native:status': () => native.status(),
   'settings:get': () => settings(),
   'settings:set': (_w, p: Partial<Settings>) => {
@@ -142,6 +145,7 @@ const api: Api = {
     if (moved) need(p.libraryDir!);
     const s = saveSettings(p);
     applySettings();
+    if (p.updates) void look?.();
     if (moved) library.reload();
     tell('settings', s, badKeys);
     return s;
@@ -287,5 +291,6 @@ void app.whenReady().then(() => {
   library.changes.on('change', () => tell('library'));
   screen.on('display-removed', () => rec.close());
   nativeTheme.on('updated', () => tell('theme'));
+  look = watchUpdates(() => settings().updates, found);
   fromArgs(process.argv);
 });

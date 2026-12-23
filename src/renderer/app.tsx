@@ -1,8 +1,8 @@
-import { Images, LayoutTemplate, ScanLine, Settings2, Wand2, type LucideIcon } from 'lucide-react';
-import { StrictMode, useCallback, useEffect, useRef, useState, Component, type ReactNode } from 'react';
+import { Download, Images, LayoutTemplate, ScanLine, Settings2, Wand2, type LucideIcon } from 'lucide-react';
+import { Fragment, StrictMode, useCallback, useEffect, useRef, useState, Component, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { setLang, t } from '../shared/i18n';
-import type { AfterCapture, CaptureRequest, Item, Settings } from '../shared/types';
+import type { AfterCapture, CaptureRequest, Item, Settings, Update } from '../shared/types';
 import { call, libUrl, on } from './bridge';
 import { bytes, canvas, context, decode, pngOf, toBlob } from './engine/assets';
 import { remux } from './engine/media';
@@ -26,7 +26,7 @@ import './app.css';
 
 type Pick = { name: string; ext: string; path: string; data?: Uint8Array };
 type View = 'home' | 'library' | 'templates' | 'batch' | 'settings';
-interface Info { version: string; badKeys: string[]; wayland: boolean; screen: string }
+interface Info { version: string; update: Update | null; badKeys: string[]; wayland: boolean; screen: string }
 
 async function addPixels(c: HTMLCanvasElement, p: Partial<Item>) { return call<Item>('lib:image', await pngOf(c), c.width, c.height, p); }
 async function fromImage(data: Uint8Array | Blob, type: string, title: string) {
@@ -78,7 +78,7 @@ function Webcam({ settings, done, close }: { settings: Settings; done: (i: Item)
 const NAV: { v: View; icon: LucideIcon; name: () => string }[] = [{ v: 'home', icon: ScanLine, name: () => t('Capturar', 'Capture') }, { v: 'library', icon: Images, name: () => t('Biblioteca', 'Library') }, { v: 'templates', icon: LayoutTemplate, name: () => t('Plantillas', 'Templates') }, { v: 'batch', icon: Wand2, name: () => t('Lotes', 'Batch') }, { v: 'settings', icon: Settings2, name: () => t('Ajustes', 'Settings') }];
 
 function App({ first, info }: { first: Settings; info: Info }) {
-  const [s, setS] = useState(first), [view, setView] = useState<View>('home'), [open, setOpen] = useState<string | null>(null), [bad, setBad] = useState(info.badKeys), [clouds, setClouds] = useState<{ name: string; dir: string }[]>([]), [ids, setIds] = useState<string[]>([]), [text, setText] = useState<Uint8Array | null>(null), [cam, setCam] = useState(false), [lost, setLost] = useState<string[]>([]), [over, setOver] = useState(false);
+  const [s, setS] = useState(first), [view, setView] = useState<View>('home'), [open, setOpen] = useState<string | null>(null), [bad, setBad] = useState(info.badKeys), [clouds, setClouds] = useState<{ name: string; dir: string }[]>([]), [ids, setIds] = useState<string[]>([]), [text, setText] = useState<Uint8Array | null>(null), [cam, setCam] = useState(false), [lost, setLost] = useState<string[]>([]), [update, setUpdate] = useState(info.update), [over, setOver] = useState(false);
   const items = useItems(), item = items.find(i => i.id === open), ref = useRef(s);
   ref.current = s;
   const setSettings = useCallback((p: Partial<Settings>) => { setS(x => ({ ...x, ...p })); run(call('settings:set', p)); }, []);
@@ -102,7 +102,7 @@ function App({ first, info }: { first: Settings; info: Info }) {
   const files = useCallback(async (l: Pick[]) => { const out = await importAll(l); await refresh(); for (const i of out) if (i.type === 'image' && i.mode !== 'template') { const { doc, assets } = await loadDoc(i.id); await store(i.id, doc, assets, false); } await refresh(); if (out.length === 1) setOpen(out[0].id); else if (out.length) { setOpen(null); setView('library'); } }, []);
   const created = useCallback((i: Item) => run((async () => { if (i.type === 'image') { const { doc, assets } = await loadDoc(i.id); await document.fonts.ready; await store(i.id, doc, assets, false); } await show(i); })()), [show]);
   useEffect(() => {
-    const offs = [watch(), on('captured', (i: Item, a: AfterCapture) => run(arrived(i, a))), on('files', (l: Pick[]) => run(files(l))), on('text', (d: Uint8Array) => setText(d)), on('webcam', () => setCam(true)), on('toast', (x: string) => toast(x)), on('settings', (n: Settings, k: string[]) => { setS(n); setBad(k); }),
+    const offs = [watch(), on('captured', (i: Item, a: AfterCapture) => run(arrived(i, a))), on('files', (l: Pick[]) => run(files(l))), on('text', (d: Uint8Array) => setText(d)), on('webcam', () => setCam(true)), on('toast', (x: string) => toast(x)), on('update', (u: Update) => setUpdate(u)), on('settings', (n: Settings, k: string[]) => { setS(n); setBad(k); }),
       on('flush', () => { setOpen(null); setTimeout(() => void call('app:flushed'), 700); })];
     void refresh().then(() => call('app:ready')); void call<typeof clouds>('share:clouds').then(setClouds); void call<string[]>('lib:unfinished').then(setLost);
     return () => offs.forEach(f => f());
@@ -114,7 +114,7 @@ function App({ first, info }: { first: Settings; info: Info }) {
   const share = (i: Item) => shareEntries({ item: i, settings: s, clouds, get: async () => { const { doc, assets } = await loadDoc(i.id); await document.fonts.ready; return renderFinal(doc, assets); } });
   const back = () => { setOpen(null); };
   return <div className="app" onDragOver={e => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setOver(true); } }} onDragLeave={e => { if (e.target === e.currentTarget) setOver(false); }} onDrop={e => { setOver(false); if (e.defaultPrevented) return; e.preventDefault(); const l = [...e.dataTransfer.files].map(f => window.zarpa.pathOf(f)).filter(Boolean); if (l.length) run(call<Pick[]>('pick:dropped', l).then(files)); }}>
-    <nav className="rail" aria-label={t('Secciones', 'Sections')}><svg className="mark" viewBox="0 0 48 48" aria-label="Zarpa"><path d="M12 9c5 9 5 20 0 31M23 6c6 11 6 25 0 36M34 9c5 9 5 20 0 31" /></svg>{NAV.map(n => <button type="button" key={n.v} aria-current={!open && view === n.v ? 'page' : undefined} onClick={() => { setOpen(null); setView(n.v); }}><n.icon size={21} /><span>{n.name()}</span></button>)}</nav>
+    <nav className="rail" aria-label={t('Secciones', 'Sections')}><svg className="mark" viewBox="0 0 48 48" aria-label="Zarpa"><path d="M12 9c5 9 5 20 0 31M23 6c6 11 6 25 0 36M34 9c5 9 5 20 0 31" /></svg>{NAV.map(n => <Fragment key={n.v}>{n.v === 'settings' && update && <button type="button" className="new" title={t(`Descargar Zarpa ${update.version}`, `Download Zarpa ${update.version}`)} onClick={() => void call('app:url', update.url)}><Download size={21} /><span>{t('Actualizar', 'Update')}</span></button>}<button type="button" aria-current={!open && view === n.v ? 'page' : undefined} onClick={() => { setOpen(null); setView(n.v); }}><n.icon size={21} /><span>{n.name()}</span></button></Fragment>)}</nav>
     <main><Guard key={open ?? view} reset={() => { setOpen(null); setView('home'); }}>
       {item?.type === 'image' ? <Editor key={item.id} item={item} settings={s} setSettings={setSettings} clouds={clouds} back={back} open={setOpen} /> : item?.type === 'video' ? <VideoEditor key={item.id} item={item} settings={s} back={back} open={setOpen} created={created} /> : item?.type === 'guide' ? <GuideEditor key={item.id} item={item} settings={s} back={back} open={setOpen} created={created} />
         : view === 'home' ? <Home settings={s} setSettings={setSettings} capture={(r: CaptureRequest) => run(call('capture', r))} open={setOpen} paste={paste} pick={pick} /> : view === 'library' ? <Library settings={s} open={setOpen} batch={l => { setIds(l); setView('batch'); }} template={l => { setIds(l); setView('templates'); }} share={share} /> : view === 'templates' ? <Templates ids={ids} setIds={setIds} created={created} /> : view === 'batch' ? <Batch ids={ids} setIds={setIds} settings={s} /> : <SettingsView s={s} set={setSettings} bad={bad} info={info} />}

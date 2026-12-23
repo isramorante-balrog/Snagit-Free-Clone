@@ -26,7 +26,7 @@ function defaults(): Settings {
     lang: es ? 'es' : 'en', theme: 'system',
     libraryDir: path.join(pictures, 'Zarpa', es ? 'Biblioteca' : 'Library'), exportDir: path.join(pictures, 'Zarpa'),
     format: 'png', jpgQuality: 90, nameTemplate: es ? 'Captura {date} {time}' : 'Capture {date} {time}',
-    after: 'editor', copyAlways: true, cursor: true, tray: true, startup: false, sound: false, autoOcr: true,
+    after: 'editor', copyAlways: true, cursor: true, tray: true, startup: false, sound: false, autoOcr: true, updates: true,
     presets: defaultPresets(es), styles: [],
     palette: ['#e5341d', '#f2a007', '#1f9d61', '#1b76d2', '#7a4fd0', '#1c2024', '#ffffff'],
     recorder: { fps: 30, quality: 'high', mic: false, micId: '', system: process.platform === 'win32', cam: false, camId: '', camShape: 'circle', camSize: 22, camCorner: 'br', camBlur: false, highlight: true, clicks: true, countdown: 3 },

@@ -142,11 +142,15 @@ export interface Settings {
   startup: boolean;
   sound: boolean;
   autoOcr: boolean;
+  /** Look for new versions once a day. */
+  updates: boolean;
   presets: Preset[];
   styles: QuickStyle[];
   palette: string[];
   recorder: RecorderSettings;
 }
+
+export interface Update { version: string; url: string }
 
 export interface OverlayInit {
   mode: CaptureMode;

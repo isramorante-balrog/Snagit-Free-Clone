@@ -21,7 +21,7 @@
 | **Library** | Everything is saved. Search, tags, favourites and filter by program |
 | **Share** | PNG, JPG, WebP, PDF, editable project, Word, PowerPoint, email, printer and your Drive, OneDrive or Dropbox folders |
 
-No account, telemetry, ads or paid version. The language is changed in *Ajustes* (Settings).
+No account, telemetry, ads or paid version. Zarpa checks once a day for a new version and shows a button to download it; you can turn it off. The language is changed in *Ajustes* (Settings).
 
 ## Install
 
