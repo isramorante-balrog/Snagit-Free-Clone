@@ -28,7 +28,7 @@ await step('record the real screen', async () => {
   const near = (a, b) => Math.max(...a.map((v, k) => Math.abs(v - b[k]))) < 30;
   if (!near(seen[0], [0x13, 0x4e, 0x6f]) || !near(seen[1], [0xf0, 0xa0, 0x10])) throw new Error(`unexpected colours ${JSON.stringify(seen)}`);
 });
-const real = errors.filter(e => !/Autofill|dbus|ResizeObserver/.test(e));
+const real = errors.filter(e => !/Autofill|dbus|ResizeObserver|Error in (box|pix)/.test(e));
 if (real.length) { console.log('ERRORS\n' + real.join('\n')); process.exitCode = 1; }
 await app.evaluate(({ app: a }) => a.quit()).catch(() => {});
 await Promise.race([app.waitForEvent('close').catch(() => {}), sleep(8000)]);

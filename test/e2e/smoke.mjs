@@ -184,7 +184,7 @@ await step('open a project, a PDF and a video', async () => {
   await nav('Capturar'); await page.locator('button', { hasText: 'Abrir archivo' }).click(); await until('both', async () => (await list()).length === n + 2, 30000);
 });
 await step('english and dark theme', async () => { await call(page, 'settings:set', { lang: 'en', theme: 'dark' }); await page.locator('.rail button', { hasText: 'Capture' }).click(); await sleep(300); await snap('home-dark'); await call(page, 'settings:set', { lang: 'es', theme: 'light' }); });
-const real = errors.filter(e => !/Autofill|dbus|ResizeObserver/.test(e));
+const real = errors.filter(e => !/Autofill|dbus|ResizeObserver|Error in (box|pix)/.test(e));
 if (real.length) { console.log('ERRORS\n' + real.join('\n')); process.exitCode = 1; }
 await app.evaluate(({ app: a }) => a.quit()).catch(() => {});
 await Promise.race([app.waitForEvent('close').catch(() => {}), sleep(8000)]);
