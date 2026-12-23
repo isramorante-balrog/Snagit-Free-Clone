@@ -155,11 +155,11 @@ await step('record the screen', async () => {
   await call(page, 'settings:set', { recorder: { ...(await call(page, 'settings:get')).recorder, mic: process.platform !== 'darwin', cam: process.platform !== 'darwin', camBlur: false, countdown: 0, fps: 30 } });
   const { before } = await grab({ mode: 'video' }, inner, async o => { await snap('overlay-video-ready', o); await o.locator('.bar .go').click().catch(() => {}); });
   const r = await windowOf(app, 'recorder.html'); await until('ready', () => r.evaluate(() => !document.querySelector('.setup footer .primary').disabled)); await sleep(700); await snap('recorder', r);
-  await r.locator('footer .primary').click(); await r.waitForSelector('.strip .time'); await sleep(2500); await snap('recorder-on', r);
-  await r.locator('[aria-label="Pausa"]').click(); await sleep(700); await r.locator('[aria-label="Seguir"]').click(); await sleep(1500);
-  await r.locator('.strip .primary').click();
+  await r.locator('footer .primary').click(); await r.waitForSelector('.strip .time'); const began = Date.now(); await sleep(2500); await snap('recorder-on', r);
+  await r.locator('[aria-label="Pausa"]').click(); const held = Date.now(); await sleep(1500); await r.locator('[aria-label="Seguir"]').click(); const pause = Date.now() - held; await sleep(1500);
+  await r.locator('.strip .primary').click(); const expected = (Date.now() - began - pause) / 1000;
   const i = await until('video', async () => { const l = await list(); return l.length > before && l[0].type === 'video' && l[0]; }, 40000);
-  if (i.duration < 3 || i.duration > 6) throw new Error(`duration ${i.duration}`);
+  if (Math.abs(i.duration - expected) > 1) throw new Error(`duration ${i.duration}, expected ${expected}`);
   await page.waitForSelector('.clip'); await until('frame', () => page.evaluate(() => document.querySelector('.screen video').readyState >= 2)); await sleep(500); await snap('video');
   const meta = await page.evaluate(() => { const v = document.querySelector('.screen video'); return { d: v.duration, w: v.videoWidth, h: v.videoHeight }; }); if (Math.abs(meta.d - i.duration) > 0.6 || meta.w !== i.w) throw new Error(JSON.stringify([meta, i]));
 });
