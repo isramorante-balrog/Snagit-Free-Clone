@@ -1,0 +1,48 @@
+appId: com.zarpa.app
+productName: Zarpa
+copyright: Copyright © 2026 Zarpa contributors
+directories: { output: release, buildResources: build }
+files:
+  - dist/**
+  - package.json
+  - LICENSE
+  - THIRD_PARTY_NOTICES.md
+  - "!node_modules/koffi/{doc,vendor,lib}/**"
+  - "!node_modules/koffi/src/**/*.{cc,hh,inc,asm,S,txt,def,c,h}"
+  - "!**/*.{pdb,map}"
+asarUnpack: ["node_modules/@koromix/**"]
+npmRebuild: false
+electronLanguages: [es, es-419, en-US]
+electronFuses:
+  runAsNode: false
+  enableCookieEncryption: true
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  onlyLoadAppFromAsar: true
+fileAssociations:
+  - { ext: zarpa, name: Zarpa project, description: Zarpa project, mimeType: application/x-zarpa, role: Editor }
+artifactName: Zarpa-${version}-${os}-${arch}.${ext}
+publish: null
+win:
+  target:
+    - { target: nsis, arch: [x64, arm64] }
+    - { target: zip, arch: [x64] }
+nsis: { oneClick: false, perMachine: false, allowToChangeInstallationDirectory: true, buildUniversalInstaller: false }
+mac:
+  category: public.app-category.productivity
+  identity: "-"
+  # Without a paid certificate the hardened runtime only gets in the way of the camera and the microphone.
+  hardenedRuntime: false
+  extendInfo:
+    NSCameraUsageDescription: Zarpa puts your camera in the recordings when you turn it on.
+    NSMicrophoneUsageDescription: Zarpa records your voice when you turn the microphone on.
+    NSAudioCaptureUsageDescription: Zarpa records the sound of the computer when you turn it on.
+    NSScreenCaptureUsageDescription: Zarpa captures and records what you select on the screen.
+  target:
+    - { target: dmg, arch: [x64, arm64] }
+linux:
+  category: Graphics
+  maintainer: isramorante-balrog
+  synopsis: Screen capture, recording and annotation
+  syncDesktopName: true
+  target: [AppImage, deb]

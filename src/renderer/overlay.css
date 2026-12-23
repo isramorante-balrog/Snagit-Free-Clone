@@ -1,0 +1,14 @@
+.overlay, .overlay #root { background: #000; cursor: crosshair; }
+#root > canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+#root.done { visibility: hidden; }
+.size, .tip, .loupe, .bar { position: fixed; background: #171c20; color: #f3f6f7; border-radius: 8px; box-shadow: 0 4px 18px rgba(0,0,0,.4); }
+.size { padding: 3px 9px; font-weight: 650; font-variant-numeric: tabular-nums; pointer-events: none; }
+.tip { top: 28px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 8px; padding: 10px 16px; font-size: 14.5px; pointer-events: none; transition: opacity .15s; white-space: nowrap; }
+.tip.away { opacity: 0; } .tip span { margin-right: 10px; } .tip kbd { background: #333c42; color: #fff; } .tip i { font-style: normal; color: #aab6bd; }
+.loupe { width: 125px; padding: 2px; pointer-events: none; overflow: hidden; } .loupe canvas { display: block; border-radius: 6px 6px 0 0; }
+.info { padding: 5px 8px 6px; font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; } .info b { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; box-shadow: 0 0 0 1px #fff6; }
+.bar { display: flex; align-items: center; gap: 6px; padding: 8px; cursor: default; }
+[hidden] { display: none !important; }
+.bar input { width: 62px; padding: 6px; text-align: center; background: #262e33; border: 1px solid #3c474e; border-radius: 6px; color: #fff; }
+.bar button { border: 0; border-radius: 6px; padding: 7px 12px; font-weight: 650; background: none; color: #dfe6e9; } .bar .ghost:hover { background: #2c353b; }
+.bar .go { background: #ff6a48; color: #1c0a05; margin-left: 6px; } .bar .go:hover { background: #ff8063; }
