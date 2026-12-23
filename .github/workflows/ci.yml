@@ -21,8 +21,8 @@ jobs:
         if: runner.os == 'Linux'
         env: { SHOTS: shots }
         run: |
-          sudo apt-get update -q && sudo apt-get install -qy openbox picom libxtst6
-          xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; picom --backend xrender & sleep 1; node test/e2e/probe.mjs'
+          sudo apt-get update -q && sudo apt-get install -qy openbox picom xcompmgr libxtst6
+          for c in 'true' 'picom --backend xrender' 'xcompmgr' 'picom --backend xrender --no-use-damage'; do echo "== $c"; export C="$c"; xvfb-run -a -s '-screen 0 1440x900x24' bash -c 'openbox & sleep 1; $C & sleep 1; node test/e2e/probe.mjs' 2>&1 | grep '^start\|^raised\|^hidden\|^shown\|^overlay\|picom\|^\[ ' ; done || true
       - name: End to end
         if: runner.os != 'Linux'
         env: { SHOTS: shots }

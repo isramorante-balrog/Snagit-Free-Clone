@@ -7,7 +7,7 @@ const main = f => app.evaluate(({ BrowserWindow }, f) => { BrowserWindow.getAllW
 console.log('start', await px());
 for (let k = 0; k < 2; k++) {
   await app.evaluate(() => { globalThis.probe.show(); globalThis.probe.moveTop(); }); await sleep(700); console.log('raised', await px());
-  await main('hide'); const t = Date.now(); for (let i = 0; i < 12; i++) { console.log('hidden', Date.now() - t, await px()); await sleep(150); }
+  await main('hide'); const t = Date.now(); for (let i = 0; i < 5; i++) { console.log('hidden', Date.now() - t, await px()); await sleep(150); }
   await main('show'); await sleep(500); console.log('shown', await px());
 }
 void call(page, 'capture', { mode: 'region' }); const o = await windowOf(app, 'overlay.html'); await sleep(1500); console.log('overlay', await px());
