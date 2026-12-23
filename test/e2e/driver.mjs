@@ -17,7 +17,7 @@ export async function step(name, f) {
   if (only && !only.some(o => name.includes(o))) return;
   const t = Date.now();
   try { await Promise.race([f(), sleep(120000).then(() => { throw new Error('step took too long'); })]); console.log(`ok   ${name} (${Date.now() - t} ms)`); }
-  catch (e) { failures++; process.exitCode = 1; console.log(`FAIL ${name}\n     ${String(e.stack ?? e).split('\n').slice(0, 6).join('\n     ')}`); await rescue().catch(() => {}); }
+  catch (e) { failures++; process.exitCode = 1; console.log(`FAIL ${name}\n     ${String(e.stack ?? e).split('\n').slice(0, 18).join('\n     ')}`); await rescue().catch(() => {}); }
 }
 export const failed = () => failures;
 export async function launch(dir = mkdtempSync(path.join(os.tmpdir(), 'zarpa-'))) {

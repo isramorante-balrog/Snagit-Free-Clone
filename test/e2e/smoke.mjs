@@ -27,6 +27,12 @@ await app.evaluate(async ({ BrowserWindow, screen }) => {
 await sleep(800);
 const area = await app.evaluate(({ screen }) => { const b = globalThis.probe.getContentBounds(), d = screen.getPrimaryDisplay(); return { x: b.x - d.bounds.x, y: b.y - d.bounds.y, w: b.width, h: b.height, sf: d.scaleFactor, dw: d.bounds.width, dh: d.bounds.height }; });
 const raise = () => app.evaluate(async () => { globalThis.probe.show(); globalThis.probe.moveTop(); });
+/** A coarse look at the real screen, for the log of a machine without a monitor. */
+const look = () => app.evaluate(async ({ desktopCapturer, BrowserWindow }) => {
+  const [s] = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize: { width: 1440, height: 900 } }), z = s.thumbnail.getSize(), b = s.thumbnail.toBitmap();
+  const rows = []; for (let y = 50; y < z.height; y += 100) { let r = ''; for (let x = 20; x < z.width; x += 40) { const i = (y * z.width + x) * 4; r += ' .:-=+*#%@'[Math.min(9, (b[i] + b[i + 1] + b[i + 2]) / 77 | 0)]; } rows.push(r); }
+  return `${z.width}x${z.height}\n${rows.join('\n')}\n${JSON.stringify(BrowserWindow.getAllWindows().map(w => [w.getTitle(), w.isVisible(), w.getBounds()]))}`;
+});
 /** Starts a capture and selects a rectangle in the overlay. */
 async function grab(req, sel, more) {
   const before = (await list()).length;
@@ -50,7 +56,7 @@ await step('region capture opens the editor', async () => {
   if (Math.abs(i.w - 500 * area.sf) > 2 || Math.abs(i.h - 240 * area.sf) > 2) throw new Error(`size ${i.w}x${i.h}`);
   await page.waitForSelector('.stage canvas'); await until('preview', async () => existsSync(path.join(dir, 'Zarpa/Biblioteca', i.id, 'preview.png')));
   const c = await page.evaluate(async id => { const b = await createImageBitmap(await (await fetch(`zarpa://lib/${id}/base.png`)).blob()), k = document.createElement('canvas'); k.width = b.width; k.height = b.height; const q = k.getContext('2d'); q.drawImage(b, 0, 0); return [...q.getImageData(b.width - 30, 6, 1, 1).data]; }, i.id);
-  if (Math.abs(c[0] - 0x13) + Math.abs(c[1] - 0x4e) + Math.abs(c[2] - 0x6f) > 24) throw new Error(`unexpected colour ${c}`);
+  if (Math.abs(c[0] - 0x13) + Math.abs(c[1] - 0x4e) + Math.abs(c[2] - 0x6f) > 24) throw new Error(`unexpected colour ${c}; screen now: ${await look()}`);
 });
 await step('clipboard has the image', async () => { const i = await until('clipboard', () => call(page, 'clip:read')); if (!i.type.startsWith('image/')) throw new Error(i.type); });
 await step('annotate, undo and redo', async () => {
