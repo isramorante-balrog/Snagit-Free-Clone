@@ -24,8 +24,9 @@ export async function launch(dir = mkdtempSync(path.join(os.tmpdir(), 'zarpa-'))
   const env = { ...process.env, ZARPA_DATA_DIR: dir };
   delete env.ELECTRON_RUN_AS_NODE; delete env.NODE_OPTIONS;
   const app = await _electron.launch({ args: ['.', '--lang=es', ...(process.env.APP_ARGS?.split(' ') ?? []), ...(process.env.REAL ? [] : ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream']), ...(process.platform === 'linux' ? ['--no-sandbox'] : [])], env });
+  // Tesseract writes its notices (/ocr/) as console errors; a failed recognition is caught by the steps.
   const errors = [];
-  app.on('window', w => { w.on('pageerror', e => errors.push(`${w.url()}: ${e.stack ?? e}`)); w.on('response', r => { if (r.status() >= 400 && !/thumb\.jpg|video\.json/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); }); w.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Estimating resolution/.test(m.text())) errors.push(`${w.url()}: ${m.text()}`); }); });
+  app.on('window', w => { w.on('pageerror', e => errors.push(`${w.url()}: ${e.stack ?? e}`)); w.on('response', r => { if (r.status() >= 400 && !/thumb\.jpg|video\.json/.test(r.url())) errors.push(`${r.status()} ${r.url()}`); }); w.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|Estimating resolution|Detected \d+ diacritics|^Error in (box|pix)/.test(m.text()) && !m.location().url.includes('/ocr/')) errors.push(`${w.url()}: ${m.text()}`); }); });
   app.process().stderr.on('data', d => { const s = String(d); if (/TypeError|ReferenceError|native \w+:/.test(s)) errors.push(s); if (process.env.VERBOSE) process.stderr.write(s); });
   const page = await until('main window', async () => app.windows().find(w => w.url().includes('app.html')));
   page.setDefaultTimeout(15000);
