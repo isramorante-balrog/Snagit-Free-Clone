@@ -14,7 +14,8 @@ import * as share from './share';
 import { check, watchUpdates } from './update';
 import { open, send } from './windows';
 
-if (process.env.ZARPA_DATA_DIR) app.setPath('userData', path.join(process.env.ZARPA_DATA_DIR, 'profile'));
+// The app was called Zarpa until 1.1. The settings folder keeps that name, so nothing is lost when updating.
+app.setPath('userData', process.env.ZARPA_DATA_DIR ? path.join(process.env.ZARPA_DATA_DIR, 'profile') : path.join(app.getPath('appData'), 'Zarpa'));
 app.setAppUserModelId('com.zarpa.app');
 if (process.platform === 'linux') app.commandLine.appendSwitch('enable-features', 'WebRTCPipeWireCapturer');
 registerScheme();
@@ -27,14 +28,14 @@ const queue: [string, ...unknown[]][] = [];
 const tell = (name: string, ...args: unknown[]) => { if (ready) send(main, name, ...args); else queue.push([name, ...args]); };
 const notify = (text: string) => {
   if (main?.isVisible() && !main.isMinimized()) tell('toast', text);
-  else if (Notification.isSupported()) new Notification({ title: 'Zarpa', body: text, silent: true }).show();
+  else if (Notification.isSupported()) new Notification({ title: 'WaterMirror Capture', body: text, silent: true }).show();
 };
 /** Shows the notice in the window, and once per version as a system notice when the window is hidden. */
 function found(u: Update) {
   const known = update?.version === u.version;
   update = u; tell('update', u);
   if (known || (main?.isVisible() && !main.isMinimized()) || !Notification.isSupported()) return;
-  const n = new Notification({ title: t(`Zarpa ${u.version} está disponible`, `Zarpa ${u.version} is available`), body: t('Haz clic para descargarla', 'Click to download it'), silent: true });
+  const n = new Notification({ title: t(`WaterMirror Capture ${u.version} está disponible`, `WaterMirror Capture ${u.version} is available`), body: t('Haz clic para descargarla', 'Click to download it'), silent: true });
   n.on('click', () => void shell.openExternal(u.url)); n.show();
 }
 function showMain() {
@@ -43,7 +44,7 @@ function showMain() {
   main.show(); main.focus();
 }
 function createMain() {
-  main = open('app.html', { width: 1320, height: 860, minWidth: 900, minHeight: 600, title: 'Zarpa', backgroundColor: nativeTheme.shouldUseDarkColors ? '#15181b' : '#f2f4f5' });
+  main = open('app.html', { width: 1320, height: 860, minWidth: 900, minHeight: 600, title: 'WaterMirror Capture', backgroundColor: nativeTheme.shouldUseDarkColors ? '#15181b' : '#f2f4f5' });
   main.once('ready-to-show', () => { if (!process.argv.includes('--hidden')) main?.show(); });
   main.on('close', e => {
     if (quitting) return;
@@ -80,11 +81,11 @@ function hotkeys() {
 function trayMenu() {
   if (!settings().tray) { tray?.destroy(); tray = null; return; }
   try { tray ??= new Tray(nativeImage.createFromPath(path.join(import.meta.dirname, '../renderer', process.platform === 'win32' ? 'icon.ico' : 'tray.png'))); } catch { return; }
-  tray.setToolTip('Zarpa');
+  tray.setToolTip('WaterMirror Capture');
   tray.removeAllListeners();
   tray.on('click', () => showMain());
   tray.setContextMenu(Menu.buildFromTemplate([
-    { label: t('Abrir Zarpa', 'Open Zarpa'), click: showMain },
+    { label: t('Abrir WaterMirror Capture', 'Open WaterMirror Capture'), click: showMain },
     { type: 'separator' },
     ...settings().presets.map(p => ({ label: p.name, accelerator: p.hotkey || undefined, registerAccelerator: false, click: () => void run(p) })),
     { type: 'separator' },
@@ -119,7 +120,7 @@ const pick = (files: string[]): Pick[] => files.filter(f => existsSync(f)).map(f
   const ext = path.extname(f).slice(1).toLowerCase();
   return { name: path.basename(f, path.extname(f)), ext, path: f, data: VIDEOS.includes(ext) ? undefined : new Uint8Array(readFileSync(f)) };
 });
-const EXPORT_TYPES: Record<string, string> = { png: 'PNG', jpg: 'JPEG', webp: 'WebP', pdf: 'PDF', gif: 'GIF', mp4: 'MP4', webm: 'WebM', html: 'HTML', md: 'Markdown', docx: 'Word', zarpa: 'Zarpa', txt: 'TXT', json: 'JSON' };
+const EXPORT_TYPES: Record<string, string> = { png: 'PNG', jpg: 'JPEG', webp: 'WebP', pdf: 'PDF', gif: 'GIF', mp4: 'MP4', webm: 'WebM', html: 'HTML', md: 'Markdown', docx: 'Word', zarpa: 'WaterMirror Capture', txt: 'TXT', json: 'JSON' };
 async function askPath(name: string, exts: string[]) {
   const s = settings();
   const r = await dialog.showSaveDialog(main!, { defaultPath: path.join(s.exportDir, `${name}.${exts[0]}`), filters: exts.map(e => ({ name: EXPORT_TYPES[e] ?? e, extensions: [e] })) });
@@ -153,7 +154,7 @@ const api: Api = {
   'settings:keys': (_w, on: boolean) => { if (on) hotkeys(); else globalShortcut.unregisterAll(); },
   'pick:dir': async () => { const r = await dialog.showOpenDialog(main!, { properties: ['openDirectory', 'createDirectory'] }); return allow(r.filePaths[0] ?? null); },
   'pick:open': async (_w, kind: 'any' | 'image' | 'project') => {
-    const filters = kind === 'project' ? [{ name: 'Zarpa', extensions: ['zarpa', 'json'] }] : [{ name: t('Imágenes, PDF y video', 'Images, PDF and video'), extensions: kind === 'image' ? IMAGES : [...IMAGES, 'pdf', 'zarpa', ...VIDEOS] }];
+    const filters = kind === 'project' ? [{ name: 'WaterMirror Capture', extensions: ['zarpa', 'json'] }] : [{ name: t('Imágenes, PDF y video', 'Images, PDF and video'), extensions: kind === 'image' ? IMAGES : [...IMAGES, 'pdf', 'zarpa', ...VIDEOS] }];
     const r = await dialog.showOpenDialog(main!, { properties: ['openFile', 'multiSelections'], filters });
     r.filePaths.forEach(allow);
     return pick(r.filePaths);

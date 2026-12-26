@@ -1,6 +1,6 @@
 appId: com.zarpa.app
-productName: Zarpa
-copyright: Copyright © 2026 Zarpa contributors
+productName: WaterMirror Capture
+copyright: Copyright © 2026 WaterMirror Capture contributors
 directories: { output: release, buildResources: build }
 files:
   - dist/**
@@ -20,8 +20,8 @@ electronFuses:
   enableNodeCliInspectArguments: false
   onlyLoadAppFromAsar: true
 fileAssociations:
-  - { ext: zarpa, name: Zarpa project, description: Zarpa project, mimeType: application/x-zarpa, role: Editor }
-artifactName: Zarpa-${version}-${os}-${arch}.${ext}
+  - { ext: zarpa, name: WaterMirror Capture project, description: WaterMirror Capture project, mimeType: application/x-zarpa, role: Editor }
+artifactName: WaterMirror-Capture-${version}-${os}-${arch}.${ext}
 publish: null
 win:
   target:
@@ -34,10 +34,10 @@ mac:
   # Without a paid certificate the hardened runtime only gets in the way of the camera and the microphone.
   hardenedRuntime: false
   extendInfo:
-    NSCameraUsageDescription: Zarpa puts your camera in the recordings when you turn it on.
-    NSMicrophoneUsageDescription: Zarpa records your voice when you turn the microphone on.
-    NSAudioCaptureUsageDescription: Zarpa records the sound of the computer when you turn it on.
-    NSScreenCaptureUsageDescription: Zarpa captures and records what you select on the screen.
+    NSCameraUsageDescription: WaterMirror Capture puts your camera in the recordings when you turn it on.
+    NSMicrophoneUsageDescription: WaterMirror Capture records your voice when you turn the microphone on.
+    NSAudioCaptureUsageDescription: WaterMirror Capture records the sound of the computer when you turn it on.
+    NSScreenCaptureUsageDescription: WaterMirror Capture captures and records what you select on the screen.
   target:
     - { target: dmg, arch: [x64, arm64] }
 linux:

@@ -14,7 +14,7 @@ while (queue.length) {
 }
 let out = `# Third-party notices
 
-Zarpa is MIT licensed and includes the components below, each under its own license.
+WaterMirror Capture is MIT licensed and includes the components below, each under its own license.
 Electron and Chromium ship their notices next to the program (LICENSE.electron.txt, LICENSES.chromium.html).
 Mediabunny is used unmodified under MPL-2.0; its source is at https://github.com/Vanilagy/mediabunny.
 The camera background uses the MediaPipe Selfie Segmenter model by Google (Apache-2.0), at build/public/ml/selfie_segmenter.tflite.

@@ -67,7 +67,7 @@ await step('region capture opens the editor', async () => {
   const { before } = await grab({ mode: 'region' }, inner);
   const i = await fresh(before);
   if (Math.abs(i.w - 500 * area.sf) > 2 || Math.abs(i.h - 240 * area.sf) > 2) throw new Error(`size ${i.w}x${i.h}`);
-  await page.waitForSelector('.stage canvas'); await until('preview', async () => existsSync(path.join(dir, 'Zarpa/Biblioteca', i.id, 'preview.png')));
+  await page.waitForSelector('.stage canvas'); await until('preview', async () => existsSync(path.join(dir, 'WaterMirror Capture/Biblioteca', i.id, 'preview.png')));
   const c = await page.evaluate(async id => { const b = await createImageBitmap(await (await fetch(`zarpa://lib/${id}/base.png`)).blob()), k = document.createElement('canvas'); k.width = b.width; k.height = b.height; const q = k.getContext('2d'); q.drawImage(b, 0, 0); return [...q.getImageData(b.width - 30, 6, 1, 1).data]; }, i.id);
   if (Math.abs(c[0] - 0x13) + Math.abs(c[1] - 0x4e) + Math.abs(c[2] - 0x6f) > 24) throw new Error(`unexpected colour ${c}; screen now: ${await look()}`);
 });
@@ -99,7 +99,7 @@ await step('crop, cut out and finish', async () => {
   await snap('finish');
 });
 await step('export png, jpg, webp and pdf', async () => {
-  const out = path.join(dir, 'Zarpa'), n = readdirSync(out).length;
+  const out = path.join(dir, 'WaterMirror Capture'), n = readdirSync(out).length;
   await page.keyboard.press('Control+s'); await until('file', async () => readdirSync(out).length > n);
   const f = readdirSync(out).find(x => x.endsWith('.png')); if (readFileSync(path.join(out, f)).readUInt32BE(0) !== 0x89504e47) throw new Error('not a png');
   const magic = { JPG: 'ffd8ff', WEBP: '52494646', PDF: '25504446' };
@@ -197,7 +197,7 @@ await step('batch', async () => {
   await page.locator('.foot .primary').click(); await until('three files', async () => readdirSync(d).length === 3, 60000);
 });
 await step('open a project, a PDF and a video', async () => {
-  const n = (await list()).length, l = await list(), vid = path.join(dir, 'Zarpa/Biblioteca', l.find(i => i.type === 'video').id, 'video.mp4'), pdf = path.join(dir, 'x.pdf'), { writeFileSync } = await import('node:fs');
+  const n = (await list()).length, l = await list(), vid = path.join(dir, 'WaterMirror Capture/Biblioteca', l.find(i => i.type === 'video').id, 'video.mp4'), pdf = path.join(dir, 'x.pdf'), { writeFileSync } = await import('node:fs');
   writeFileSync(pdf, Buffer.from(await page.evaluate(async () => Array.from(await window.zarpa.call('paper', '<h1>Hola PDF</h1>', false)))));
   await app.evaluate(({ dialog }, p) => { dialog.showOpenDialog = async () => ({ canceled: false, filePaths: p }); }, [vid, pdf]);
   await nav('Capturar'); await page.locator('button', { hasText: 'Abrir archivo' }).click(); await until('both', async () => (await list()).length === n + 2, 30000);

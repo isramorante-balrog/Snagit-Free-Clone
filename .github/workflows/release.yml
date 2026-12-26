@@ -12,7 +12,7 @@ jobs:
         include:
           # The oldest Linux image keeps the program compatible with older distributions.
           - { os: ubuntu-22.04, exe: release/linux-unpacked/zarpa, run: "xvfb-run -a" }
-          - { os: windows-latest, exe: release/win-unpacked/Zarpa.exe, run: "" }
+          - { os: windows-latest, exe: release/win-unpacked/WaterMirror Capture.exe, run: "" }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env: { EXE: "${{ matrix.exe }}", RUNNER_CMD: "${{ matrix.run }}" }
@@ -44,7 +44,7 @@ jobs:
   mac:
     runs-on: macos-latest
     timeout-minutes: 40
-    env: { EXE: release/mac-arm64/Zarpa.app/Contents/MacOS/Zarpa, RUNNER_CMD: "" }
+    env: { EXE: release/mac-arm64/WaterMirror Capture.app/Contents/MacOS/WaterMirror Capture, RUNNER_CMD: "" }
     steps: *steps
   publish:
     if: github.ref_type == 'tag'
@@ -59,7 +59,7 @@ jobs:
         # A release made on the website already exists by now and only needs its files.
         run: |
           gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Zarpa ${GITHUB_REF_NAME#v}" --generate-notes
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "WaterMirror Capture ${GITHUB_REF_NAME#v}" --generate-notes
           gh release upload "$GITHUB_REF_NAME" files/* --repo "$GITHUB_REPOSITORY" --clobber
   publish-mac:
     if: github.ref_type == 'tag'

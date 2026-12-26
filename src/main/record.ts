@@ -50,7 +50,7 @@ export function start(t: RecordTarget, closed: () => void) {
   const r = { x: t.display.x + t.rect.x / t.scale, y: t.display.y + t.rect.y / t.scale, w: t.rect.w / t.scale, h: t.rect.h / t.scale };
   // Drawings made here are on the screen, so they appear in the recording. The border stays outside of it.
   const m = t.full ? 0 : 4;
-  frame = open(`frame.html#draw${m ? '' : '-full'}`, { ...floating, transparent: true, focusable: false, x: Math.floor(r.x) - m, y: Math.floor(r.y) - m, width: Math.ceil(r.w) + m * 2, height: Math.ceil(r.h) + m * 2, title: 'Zarpa' });
+  frame = open(`frame.html#draw${m ? '' : '-full'}`, { ...floating, transparent: true, focusable: false, x: Math.floor(r.x) - m, y: Math.floor(r.y) - m, width: Math.ceil(r.w) + m * 2, height: Math.ceil(r.h) + m * 2, title: 'WaterMirror Capture' });
   frame.setAlwaysOnTop(true, 'screen-saver');
   frame.setIgnoreMouseEvents(true);
   frame.once('ready-to-show', () => frame?.showInactive());
@@ -58,7 +58,7 @@ export function start(t: RecordTarget, closed: () => void) {
   let y = r.y + r.h + 12;
   if (y + h > a.y + a.height) y = r.y - h - 12 >= a.y ? r.y - h - 12 : a.y + a.height - h - 12;
   const x = Math.min(Math.max(a.x + 8, r.x + r.w / 2 - w / 2), a.x + a.width - w - 8);
-  panel = open('recorder.html', { ...floating, movable: true, transparent: true, width: w, height: h, x: Math.round(x), y: Math.round(y), title: 'Zarpa' });
+  panel = open('recorder.html', { ...floating, movable: true, transparent: true, width: w, height: h, x: Math.round(x), y: Math.round(y), title: 'WaterMirror Capture' });
   panel.setAlwaysOnTop(true, 'screen-saver', 1);
   panel.setContentProtection(true);
   panel.once('ready-to-show', () => panel?.show());

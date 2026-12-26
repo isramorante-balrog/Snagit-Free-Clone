@@ -1,17 +1,17 @@
 {
   "name": "zarpa",
-  "productName": "Zarpa",
-  "version": "1.1.0",
+  "productName": "WaterMirror Capture",
+  "version": "1.2.0",
   "description": "Free and open source screen capture, screen recording and image annotation for Windows, macOS and Linux.",
   "license": "MIT",
   "author": {
     "name": "isramorante-balrog",
     "email": "352152428+isramorante-balrog@users.noreply.github.com"
   },
-  "homepage": "https://github.com/isramorante-balrog/Snagit-Free-Clone",
+  "homepage": "https://github.com/isramorante-balrog/WaterMirror-Capture",
   "repository": {
     "type": "git",
-    "url": "https://github.com/isramorante-balrog/Snagit-Free-Clone.git"
+    "url": "https://github.com/isramorante-balrog/WaterMirror-Capture.git"
   },
   "main": "dist/main/main.js",
   "private": true,
