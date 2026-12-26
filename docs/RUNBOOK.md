@@ -1,4 +1,4 @@
-# Runbook de Zarpa
+# Runbook de WaterMirror Capture
 
 Todos los comandos son para **PowerShell 7 (`pwsh`)** y funcionan en Windows, macOS y Linux salvo que se indique. Ejecuta las fases en orden. Cada paso que publica o borra algo va solo y después de una verificación.
 
@@ -29,9 +29,9 @@ Resultado esperado: `✓ Logged in to github.com account <tu usuario>`. Si no ap
 **1.2 Descargar**
 
 ```powershell
-$Repo   = 'isramorante-balrog/Snagit-Free-Clone'
-$Tag    = 'v1.1.0'
-$Folder = Join-Path $HOME 'Downloads' "zarpa-$Tag"
+$Repo   = 'isramorante-balrog/WaterMirror-Capture'
+$Tag    = 'v1.2.0'
+$Folder = Join-Path $HOME 'Downloads' "watermirror-$Tag"
 New-Item -ItemType Directory -Path $Folder -Force | Out-Null
 gh release download $Tag --repo $Repo --pattern '*win-x64.exe' --pattern 'SHA256SUMS.txt' --dir $Folder
 Get-ChildItem $Folder
@@ -72,13 +72,13 @@ Los avisos aparecen porque los instaladores no están firmados. Éxito: la aplic
 
 ## Fase 2. Primer uso
 
-**2.1 Permisos.** En macOS abre *Ajustes del Sistema*, *Privacidad y seguridad*, y activa Zarpa en *Grabación de pantalla* y en *Accesibilidad*. Windows no pide nada. En Windows 11, si `Impr Pant` abre Recortes, apágalo en *Configuración*, *Accesibilidad*, *Teclado*.
+**2.1 Permisos.** En macOS abre *Ajustes del Sistema*, *Privacidad y seguridad*, y activa WaterMirror Capture en *Grabación de pantalla* y en *Accesibilidad*. Windows no pide nada. En Windows 11, si `Impr Pant` abre Recortes, apágalo en *Configuración*, *Accesibilidad*, *Teclado*.
 
 **2.2 Captura desde la terminal** (Windows)
 
 ```powershell
-$Zarpa = (Get-ChildItem "$env:LOCALAPPDATA\Programs\*\Zarpa.exe" | Select-Object -First 1).FullName
-& $Zarpa --capture=full --delay=3 --after=library
+$App = (Get-ChildItem "$env:LOCALAPPDATA\Programs\*\WaterMirror Capture.exe" | Select-Object -First 1).FullName
+& $App --capture=full --delay=3 --after=library
 ```
 
 | Parámetro | Significado | Valores |
@@ -93,7 +93,7 @@ Resultado esperado: a los tres segundos aparece una captura nueva en *Biblioteca
 
 > **STOP & VERIFY:** confirma que la barra del micrófono se mueve al hablar y que la vista previa muestra lo que quieres grabar antes de pulsar *Grabar*.
 
-Éxito: al pulsar *Terminar* el video se abre en el editor. Si el equipo se apaga a medias, Zarpa recupera la grabación la próxima vez que abre.
+Éxito: al pulsar *Terminar* el video se abre en el editor. Si el equipo se apaga a medias, WaterMirror Capture recupera la grabación la próxima vez que abre.
 
 **2.4 Compartir una imagen con datos privados.** Usa *Texto*, *Ocultar datos sensibles*, y revisa el resultado.
 
@@ -106,11 +106,11 @@ Resultado esperado: a los tres segundos aparece una captura nueva en *Biblioteca
 | No aparece *Sonido del equipo* | No está disponible en Linux |
 | El desplazamiento se detiene pronto | Usa *Panorámica* y mueve tú la página |
 
-**2.5 Actualizar.** Zarpa consulta GitHub al abrir y luego una vez al día. Si hay versión nueva aparece *Actualizar* en la barra lateral, que abre la página de descarga. No instala nada por su cuenta. Para comprobarlo a mano:
+**2.5 Actualizar.** WaterMirror Capture consulta GitHub al abrir y luego una vez al día. Si hay versión nueva aparece *Actualizar* en la barra lateral, que abre la página de descarga. No instala nada por su cuenta. Para comprobarlo a mano:
 
 ```powershell
-(Get-Item $Zarpa).VersionInfo.ProductVersion
-(Invoke-RestMethod 'https://api.github.com/repos/isramorante-balrog/Snagit-Free-Clone/releases/latest').tag_name
+(Get-Item $App).VersionInfo.ProductVersion
+(Invoke-RestMethod 'https://api.github.com/repos/isramorante-balrog/WaterMirror-Capture/releases/latest').tag_name
 ```
 
 La primera línea muestra la versión instalada y la segunda la publicada. Resultado esperado: el mismo número.
@@ -119,13 +119,13 @@ La primera línea muestra la versión instalada y la segunda la publicada. Resul
 
 ## Fase 3. Respaldar y mover la biblioteca
 
-La ruta aparece en *Ajustes*, *Archivos*, *Carpeta de la biblioteca*. Cierra Zarpa desde su icono en la bandeja (*Salir*) antes de empezar.
+La ruta aparece en *Ajustes*, *Archivos*, *Carpeta de la biblioteca*. Cierra WaterMirror Capture desde su icono en la bandeja (*Salir*) antes de empezar.
 
 **3.1 Respaldar**
 
 ```powershell
 $Library = Read-Host 'Carpeta de la biblioteca'
-$Backup  = Join-Path $HOME "zarpa-respaldo-$(Get-Date -Format yyyyMMdd-HHmm)"
+$Backup  = Join-Path $HOME "watermirror-respaldo-$(Get-Date -Format yyyyMMdd-HHmm)"
 Copy-Item -Path $Library -Destination $Backup -Recurse
 ```
 
@@ -151,8 +151,8 @@ Resultado esperado: las dos líneas son iguales, en número de archivos y en byt
 ## Fase 4. Preparar el código
 
 ```powershell
-git clone https://github.com/isramorante-balrog/Snagit-Free-Clone.git
-Set-Location Snagit-Free-Clone
+git clone https://github.com/isramorante-balrog/WaterMirror-Capture.git
+Set-Location WaterMirror-Capture
 node --version
 npm ci
 ```
@@ -206,18 +206,18 @@ passed
 
 ```powershell
 npm run dist
-$Exe = Get-Item 'release/win-unpacked/Zarpa.exe'
+$Exe = Get-Item 'release/win-unpacked/WaterMirror Capture.exe'
 npm run test:packaged -- $Exe.FullName
 ```
 
-`npm run dist` usa `--publish never`, así que nunca sube nada. El argumento de `test:packaged` es el ejecutable: en Linux `release/linux-unpacked/zarpa`; en macOS `release/mac-arm64/Zarpa.app/Contents/MacOS/Zarpa`.
+`npm run dist` usa `--publish never`, así que nunca sube nada. El argumento de `test:packaged` es el ejecutable: en Linux `release/linux-unpacked/zarpa`; en macOS `release/mac-arm64/WaterMirror Capture.app/Contents/MacOS/WaterMirror Capture`.
 
-Resultado esperado: tres líneas `ok` y `version 1.1.0`.
+Resultado esperado: tres líneas `ok` y `version 1.2.0`.
 
 **5.4 Ensayo en los tres sistemas**
 
 ```powershell
-$Repo = 'isramorante-balrog/Snagit-Free-Clone'
+$Repo = 'isramorante-balrog/WaterMirror-Capture'
 gh workflow run release.yml --repo $Repo --ref main
 Start-Sleep -Seconds 10
 $RunId = gh run list --repo $Repo --workflow release.yml --limit 1 --json databaseId --jq '.[0].databaseId'
@@ -237,7 +237,7 @@ Resultado esperado: dos trabajos `build` y uno `mac` en verde, y los dos `publis
 **6.1 Subir el número de versión**
 
 ```powershell
-$Version = '1.1.0'
+$Version = '1.2.0'
 npm version $Version --no-git-tag-version
 git add package.json package-lock.json
 git commit -m "Version $Version"
@@ -276,16 +276,16 @@ Resultado esperado, con siete instaladores y la lista de huellas. Los dos `mac` 
 
 ```json
 {
-  "tag": "v1.1.0",
+  "tag": "v1.2.0",
   "draft": false,
   "files": [
-    "Zarpa-1.1.0-linux-amd64.deb",
-    "Zarpa-1.1.0-linux-x86_64.AppImage",
-    "Zarpa-1.1.0-mac-arm64.dmg",
-    "Zarpa-1.1.0-mac-x64.dmg",
-    "Zarpa-1.1.0-win-arm64.exe",
-    "Zarpa-1.1.0-win-x64.exe",
-    "Zarpa-1.1.0-win-x64.zip",
+    "WaterMirror-Capture-1.2.0-linux-amd64.deb",
+    "WaterMirror-Capture-1.2.0-linux-x86_64.AppImage",
+    "WaterMirror-Capture-1.2.0-mac-arm64.dmg",
+    "WaterMirror-Capture-1.2.0-mac-x64.dmg",
+    "WaterMirror-Capture-1.2.0-win-arm64.exe",
+    "WaterMirror-Capture-1.2.0-win-x64.exe",
+    "WaterMirror-Capture-1.2.0-win-x64.zip",
     "SHA256SUMS.txt"
   ]
 }

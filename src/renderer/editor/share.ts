@@ -52,7 +52,7 @@ async function pack(item: Item, doc: Doc, assets: Assets) {
 }
 export async function unpack(text: string): Promise<Item> {
   const p = JSON.parse(text) as { zarpa: number; title?: string; source?: string; app?: string; tags?: string[]; doc: Doc; files: Record<string, string> };
-  if (p.zarpa !== 1 || !p.doc || typeof p.files !== 'object') throw new Error(t('El archivo no es un proyecto de Zarpa.', 'The file is not a Zarpa project.'));
+  if (p.zarpa !== 1 || !p.doc || typeof p.files !== 'object') throw new Error(t('El archivo no es un proyecto de WaterMirror Capture.', 'The file is not a WaterMirror Capture project.'));
   const files = Object.fromEntries(Object.entries(p.files).filter(([n]) => /^[\w-]+\.png$/.test(n)).map(([n, d]) => [n, Uint8Array.from(atob(d), c => c.charCodeAt(0))]));
   const str = (v: unknown) => typeof v === 'string' ? v : undefined;
   return call<Item>('lib:blank', 'image', { title: str(p.title) ?? '', source: str(p.source), app: str(p.app), tags: Array.isArray(p.tags) ? p.tags.filter(x => typeof x === 'string') : [], w: p.doc.w, h: p.doc.h }, { ...files, 'doc.json': JSON.stringify(p.doc) });

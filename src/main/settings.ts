@@ -1,5 +1,5 @@
 import { app } from 'electron';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { setLang } from '../shared/i18n';
 import type { Preset, Settings } from '../shared/types';
@@ -22,9 +22,11 @@ const defaultPresets = (es: boolean): Preset[] => {
 function defaults(): Settings {
   const es = !app.getLocale().toLowerCase().startsWith('en');
   const pictures = process.env.ZARPA_DATA_DIR ?? app.getPath('pictures');
+  // Whoever used the app when it was called Zarpa keeps the same folder, with everything in it.
+  const old = path.join(pictures, 'Zarpa'), home = existsSync(old) ? old : path.join(pictures, 'WaterMirror Capture');
   return {
     lang: es ? 'es' : 'en', theme: 'system',
-    libraryDir: path.join(pictures, 'Zarpa', es ? 'Biblioteca' : 'Library'), exportDir: path.join(pictures, 'Zarpa'),
+    libraryDir: path.join(home, es ? 'Biblioteca' : 'Library'), exportDir: home,
     format: 'png', jpgQuality: 90, nameTemplate: es ? 'Captura {date} {time}' : 'Capture {date} {time}',
     after: 'editor', copyAlways: true, cursor: true, tray: true, startup: false, sound: false, autoOcr: true, updates: true,
     presets: defaultPresets(es), styles: [],

@@ -1,8 +1,8 @@
 <p align="center"><img src="build/icon.png" width="96" alt=""></p>
-<h1 align="center">Zarpa</h1>
-<p align="center">Captura la pantalla, grábala y explícala. Gratis, de código abierto y sin cuenta.<br><a href="README.en.md">English</a> · <a href="https://github.com/isramorante-balrog/Snagit-Free-Clone/releases/latest">Descargar</a> · <a href="docs/RUNBOOK.md">Runbook</a> · <a href="SECURITY.md">Privacidad</a></p>
+<h1 align="center">WaterMirror Capture</h1>
+<p align="center">Captura la pantalla, grábala y explícala. Gratis, de código abierto y sin cuenta.<br><a href="README.en.md">English</a> · <a href="https://github.com/isramorante-balrog/WaterMirror-Capture/releases/latest">Descargar</a> · <a href="docs/RUNBOOK.md">Runbook</a> · <a href="SECURITY.md">Privacidad</a></p>
 
-![Editor de Zarpa con flecha, pasos y datos tapados](docs/img/editor.png)
+![Editor de WaterMirror Capture con flecha, pasos y datos tapados](docs/img/editor.png)
 
 ## Qué hace
 
@@ -21,13 +21,13 @@
 | **Biblioteca** | Todo se guarda solo. Búsqueda, etiquetas, favoritos y filtro por programa |
 | **Compartir** | PNG, JPG, WebP, PDF, proyecto editable, Word, PowerPoint, correo, impresora y tus carpetas de Drive, OneDrive o Dropbox |
 
-No hay cuenta, telemetría, anuncios ni versión de pago. Zarpa consulta una vez al día si hay una versión nueva y te avisa con un botón para descargarla; se apaga en *Ajustes*.
+No hay cuenta, telemetría, anuncios ni versión de pago. WaterMirror Capture consulta una vez al día si hay una versión nueva y te avisa con un botón para descargarla; se apaga en *Ajustes*.
 
 ![Seleccionar una región](docs/img/captura.png)
 
 ## Instalación
 
-Descarga el archivo de tu sistema en [Releases](https://github.com/isramorante-balrog/Snagit-Free-Clone/releases/latest).
+Descarga el archivo de tu sistema en [Releases](https://github.com/isramorante-balrog/WaterMirror-Capture/releases/latest).
 
 | Sistema | Archivo |
 |---|---|
@@ -58,7 +58,7 @@ Se cambian en *Ajustes*. Si Windows 11 abre Recortes con `Impr Pant`, apágalo e
 - *Quitar fondo* funciona por color: va bien con fondos lisos, no con fotografías.
 - *Correo*, *Word* y *PowerPoint* abren el programa y dejan la imagen en el portapapeles para pegarla.
 - En Linux no graba el sonido del equipo. Con Wayland el sistema pide permiso y algunas capturas automáticas no están disponibles.
-- Las pruebas corren en máquinas de GitHub. Si algo falla en tu equipo, [abre un reporte](https://github.com/isramorante-balrog/Snagit-Free-Clone/issues).
+- Las pruebas corren en máquinas de GitHub. Si algo falla en tu equipo, [abre un reporte](https://github.com/isramorante-balrog/WaterMirror-Capture/issues).
 
 ## Desarrollo
 
@@ -72,4 +72,6 @@ npm run dist      # instaladores en release/
 
 Electron, TypeScript y React, con [Mediabunny](https://github.com/Vanilagy/mediabunny), [Tesseract.js](https://github.com/naptha/tesseract.js), [MediaPipe](https://github.com/google-ai-edge/mediapipe) y [Koffi](https://koffi.dev). Consulta [CONTRIBUTING.md](CONTRIBUTING.md).
 
-Licencia [MIT](LICENSE). Componentes de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Zarpa es un proyecto independiente con diseño y código propios. No tiene relación con TechSmith; Snagit es una marca de TechSmith Corporation.
+Licencia [MIT](LICENSE). Componentes de terceros en [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). WaterMirror Capture es un proyecto independiente con diseño y código propios. No tiene relación con TechSmith; Snagit es una marca de TechSmith Corporation.
+
+Hasta la versión 1.1 se llamó Zarpa.

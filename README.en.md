@@ -1,8 +1,8 @@
 <p align="center"><img src="build/icon.png" width="96" alt=""></p>
-<h1 align="center">Zarpa</h1>
-<p align="center">Capture your screen, record it and explain it. Free, open source, no account.<br><a href="README.md">Español</a> · <a href="https://github.com/isramorante-balrog/Snagit-Free-Clone/releases/latest">Download</a> · <a href="docs/RUNBOOK.md">Runbook (Spanish)</a> · <a href="SECURITY.md">Privacy</a></p>
+<h1 align="center">WaterMirror Capture</h1>
+<p align="center">Capture your screen, record it and explain it. Free, open source, no account.<br><a href="README.md">Español</a> · <a href="https://github.com/isramorante-balrog/WaterMirror-Capture/releases/latest">Download</a> · <a href="docs/RUNBOOK.md">Runbook (Spanish)</a> · <a href="SECURITY.md">Privacy</a></p>
 
-![Zarpa editor with an arrow, steps and hidden data](docs/img/editor.png)
+![WaterMirror Capture editor with an arrow, steps and hidden data](docs/img/editor.png)
 
 ## What it does
 
@@ -21,11 +21,11 @@
 | **Library** | Everything is saved. Search, tags, favourites and filter by program |
 | **Share** | PNG, JPG, WebP, PDF, editable project, Word, PowerPoint, email, printer and your Drive, OneDrive or Dropbox folders |
 
-No account, telemetry, ads or paid version. Zarpa checks once a day for a new version and shows a button to download it; you can turn it off. The language is changed in *Ajustes* (Settings).
+No account, telemetry, ads or paid version. WaterMirror Capture checks once a day for a new version and shows a button to download it; you can turn it off. The language is changed in *Ajustes* (Settings).
 
 ## Install
 
-Get the file for your system from [Releases](https://github.com/isramorante-balrog/Snagit-Free-Clone/releases/latest). The installers are **not signed** with a commercial certificate, so the system warns you the first time. Compare the file with `SHA256SUMS.txt` before you continue.
+Get the file for your system from [Releases](https://github.com/isramorante-balrog/WaterMirror-Capture/releases/latest). The installers are **not signed** with a commercial certificate, so the system warns you the first time. Compare the file with `SHA256SUMS.txt` before you continue.
 
 ## Not there yet
 
@@ -35,4 +35,6 @@ Get the file for your system from [Releases](https://github.com/isramorante-balr
 - *Email*, *Word* and *PowerPoint* open the program and leave the image in the clipboard to paste.
 - No computer sound on Linux. On Wayland the system asks for permission and some automatic captures are not available.
 
-[MIT](LICENSE) licensed. Third-party components in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). Zarpa is an independent project with its own design and code. It is not related to TechSmith; Snagit is a trademark of TechSmith Corporation.
+[MIT](LICENSE) licensed. Third-party components in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). WaterMirror Capture is an independent project with its own design and code. It is not related to TechSmith; Snagit is a trademark of TechSmith Corporation.
+
+It was called Zarpa until version 1.1.

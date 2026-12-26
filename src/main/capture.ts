@@ -36,7 +36,7 @@ export async function source(d: Display, thumbnailSize = { width: 0, height: 0 }
   const all = await desktopCapturer.getSources({ types: ['screen'], thumbnailSize });
   const i = screen.getAllDisplays().findIndex(x => x.id === d.id);
   const s = all.find(x => x.display_id === String(d.id)) ?? all[i] ?? all[0];
-  if (!s) throw new Error(process.platform === 'darwin' ? t('macOS no deja capturar. Autoriza Zarpa en Ajustes, Privacidad, Grabación de pantalla.', 'macOS does not allow captures. Allow Zarpa in Settings, Privacy, Screen Recording.') : t('El sistema no entregó ninguna pantalla.', 'The system returned no screen.'));
+  if (!s) throw new Error(process.platform === 'darwin' ? t('macOS no deja capturar. Autoriza WaterMirror Capture en Ajustes, Privacidad, Grabación de pantalla.', 'macOS does not allow captures. Allow WaterMirror Capture in Settings, Privacy, Screen Recording.') : t('El sistema no entregó ninguna pantalla.', 'The system returned no screen.'));
   return s;
 }
 export async function grab(d: Display): Promise<Frame> {
@@ -76,7 +76,7 @@ async function select(req: CaptureRequest, shots: { d: Display; f: Frame }[]) {
   const result = await new Promise<{ d: Display; r: OverlayResult } | null>(done => {
     settle = done;
     for (const { d, f } of shots) {
-      const win = open('overlay.html', { ...floating, x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height, backgroundColor: '#000000', title: 'Zarpa' });
+      const win = open('overlay.html', { ...floating, x: d.bounds.x, y: d.bounds.y, width: d.bounds.width, height: d.bounds.height, backgroundColor: '#000000', title: 'WaterMirror Capture' });
       win.setAlwaysOnTop(true, 'screen-saver');
       if (process.platform === 'darwin') win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
       win.setBounds(d.bounds);
@@ -106,7 +106,7 @@ function hud(d: Display, kind: string, size: { width: number; height: number }, 
     const below = d.bounds.y + avoid.y + avoid.h + 10, above = d.bounds.y + avoid.y - size.height - 10;
     if (below + size.height <= a.y + a.height) y = below; else if (above >= a.y) y = above;
   }
-  const w = open(`frame.html#${kind}`, { ...floating, ...size, x: Math.round(x), y: Math.round(y), transparent: true, focusable: kind !== 'count', title: 'Zarpa' });
+  const w = open(`frame.html#${kind}`, { ...floating, ...size, x: Math.round(x), y: Math.round(y), transparent: true, focusable: kind !== 'count', title: 'WaterMirror Capture' });
   w.setAlwaysOnTop(true, 'screen-saver');
   w.setContentProtection(true);
   w.once('ready-to-show', () => w.showInactive());

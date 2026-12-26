@@ -9,7 +9,7 @@ const waiting = new Map<number, { ok: (v: unknown) => void; fail: (e: Error) => 
 /** Emits `down` and `up` with the button and the position while `native.watch(true)` is on. */
 export const mouse = new EventEmitter();
 function start() {
-  const c = utilityProcess.fork(path.join(import.meta.dirname, 'helper.js'), [], { serviceName: 'Zarpa native helper' });
+  const c = utilityProcess.fork(path.join(import.meta.dirname, 'helper.js'), [], { serviceName: 'WaterMirror Capture native helper' });
   c.on('message', (m: { id?: number; result?: unknown; error?: string; event?: string; button?: string; at?: Point | null }) => {
     if (m.event) { mouse.emit(m.event, m.button, m.at); return; }
     const w = waiting.get(m.id!);

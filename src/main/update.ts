@@ -2,6 +2,7 @@ import { app, net } from 'electron';
 import { newer } from '../shared/version';
 import type { Update } from '../shared/types';
 
+// This is the first name of the repository. GitHub sends it to the current one, so it answers before and after the change of name.
 // Only a copy that runs from the source code can be pointed at another address, for the tests.
 const FEED = (!app.isPackaged && process.env.ZARPA_UPDATE_URL) || 'https://api.github.com/repos/isramorante-balrog/Snagit-Free-Clone/releases/latest';
 const FILES = { win32: /\.exe$/, darwin: /\.dmg$/, linux: /\.(AppImage|deb)$/ } as Record<string, RegExp | undefined>;

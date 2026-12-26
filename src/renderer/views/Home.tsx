@@ -26,7 +26,7 @@ export function Home({ settings, setSettings, capture, open, paste, pick }: { se
   const key = (id: string) => { const k = settings.presets.find(p => p.id === id)?.hotkey; return k ? <kbd>{keyLabel(k)}</kbd> : null; };
   return <div className="home"><div className="scroll">
     <section className="hero">
-      <button type="button" className="shoot" onClick={() => go('all')}><i className="claw"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M12 9c5 9 5 20 0 31M23 6c6 11 6 25 0 36M34 9c5 9 5 20 0 31" /></svg></i><span><b>{t('Capturar', 'Capture')}</b><em>{t('Región, ventana o pantalla, tú decides al momento', 'Region, window or screen, you choose on the spot')}</em></span>{key('all')}</button>
+      <button type="button" className="shoot" onClick={() => go('all')}><i className="drop"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5c1.2 8 3.5 10.5 11 12-7.5 1.5-9.8 4-11 12-1.2-8-3.5-10.5-11-12 7.5-1.5 9.8-4 11-12zM7 34c9 5.5 25 5.5 34 0M15 42c5 2.5 13 2.5 18 0" /></svg></i><span><b>{t('Capturar', 'Capture')}</b><em>{t('Región, ventana o pantalla, tú decides al momento', 'Region, window or screen, you choose on the spot')}</em></span>{key('all')}</button>
       <button type="button" className="shoot rec" onClick={() => go('video')}><Video size={30} /><span><b>{t('Grabar video', 'Record video')}</b><em>{t('Pantalla, cámara, micrófono y sonido', 'Screen, camera, microphone and sound')}</em></span>{key('video')}</button>
     </section>
     <section className="modes">{MODES.map(m => <button type="button" key={m.mode} onClick={() => go(m.mode)}><m.icon size={22} /><span><b>{m.name()}</b><em>{m.note()}</em></span>{key(m.mode)}</button>)}</section>
